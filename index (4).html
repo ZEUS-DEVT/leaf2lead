@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leaf2Lead</title>
+<meta name="description" content="Leaf2Lead: search medicinal plants, their compounds and malaria drug targets.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{--bg:#f5f2ff;--panel:#fff;--ink:#1c1240;--mute:#625a85;--line:#e1dbf7;--violet:#6a35ff;--pink:#ff3d8b;--teal:#00a892;--good:#12995f;--ok:#d98a00;--bad:#d8353a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#120c2b;--panel:#1f1647;--ink:#f0ecff;--mute:#a79fcf;--line:#352a6b;--good:#4fd896;--ok:#ffc14d;--bad:#ff7478;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 60px}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:26px 22px;color:#fff;background:linear-gradient(120deg,#1f7a4d,#00a892 40%,#6a35ff 100%);box-shadow:0 10px 30px rgba(0,120,110,.3)}
+.hero svg{position:absolute;right:-10px;top:-8px;width:52%;max-width:320px;opacity:.9;pointer-events:none}
+.hero h1{position:relative;font-size:2.8rem;font-weight:800;letter-spacing:-.03em;margin:0;line-height:1}
+.hero p{position:relative;margin:8px 0 0;max-width:34ch}
+.top{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 10px;font-size:.9rem;color:var(--mute)}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2a8cff;outline-offset:2px}
+.btn{background:var(--violet);color:#fff;border:0;border-radius:10px;font-weight:700;padding:9px 16px;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{padding:4px 12px;font-size:.85rem}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px}
+nav button{border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.search{display:flex;gap:8px;margin:10px 0}
+.search input{flex:1;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:11px 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 10px rgba(60,30,160,.07)}
+.panel h3{margin:0}
+.meta{color:var(--mute);font-size:.9rem;word-break:break-word}
+.row{display:flex;gap:12px;align-items:center}
+.row img{width:64px;height:64px;border-radius:10px;background:#fff;border:1px solid var(--line);flex:none}
+.grow{flex:1;min-width:0}
+.tag{display:inline-block;color:#fff;font-size:.78rem;font-weight:700;padding:1px 9px;border-radius:999px;margin:2px 4px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+.filters select{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700;color:var(--violet)}
+code{display:block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;word-break:break-all;font-size:.82rem;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td{padding:4px 6px;border-top:1px solid var(--line)}
+.note{background:rgba(255,184,31,.18);border:2px solid #ffb81f;border-radius:12px;padding:10px 14px;margin:12px 0}
+.auth{display:grid;gap:8px;max-width:340px}
+.auth input{color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 11px}
+.msg{color:var(--mute);padding:10px 2px}
+.bub{padding:10px 14px;border-radius:16px;margin:8px 0;max-width:94%}.bub.me{background:var(--violet);color:#fff;margin-left:auto}.bub.ai{background:var(--panel);border:1px solid var(--line)}.bub p,.bub ul{margin:4px 0}.bub h3{margin:8px 0 2px;color:var(--violet);font-size:1rem}
+.rev h3{margin:16px 0 4px;color:var(--violet)}.rev p,.rev li{margin:4px 0}.rev a{color:var(--violet);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<svg viewBox="0 0 320 170" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M95 30l32 18v36l-32 18-32-18V48z"/><path d="M160 84l32 18v36l-32 18-32-18v-36z"/><path d="M127 48l33 36"/></g><circle cx="95" cy="30" r="9" fill="#ffb81f"/><circle cx="192" cy="102" r="10" fill="#fff"/><circle cx="63" cy="84" r="8" fill="#fff" opacity=".8"/><path d="M250 30c40 10 50 50 20 80-30-10-50-45-20-80z" fill="#fff" opacity=".25"/></svg>
+<h1>Leaf2Lead</h1>
+<p>From medicinal leaf to drug lead. Search plants, their compounds and malaria targets.</p>
+</header>
+<div class="top" id="top"></div>
+<div id="authbox"></div>
+<nav role="tablist" id="tabs"></nav>
+<div class="search" id="sbar"><input id="q" type="search" placeholder="Search…" aria-label="Search"><button class="btn" id="go">Search</button></div>
+<main id="view"></main>
+<p class="meta">Data from LOTUS (CC0), UniProt (CC BY 4.0) and RCSB PDB (CC0). Drug-likeness values are rule-based screening guides, not proof that a compound works.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+// ---- Your two values now live in config.js. Paste your two values there (the publishable key is safe to show; never put the secret key here) ----
+var CFG = window.L2L_CONFIG || {};
+var SUPABASE_URL = CFG.url || "PASTE_YOUR_PROJECT_URL";
+var SUPABASE_KEY = CFG.key || "PASTE_YOUR_PUBLISHABLE_KEY";
+
+var sb = null, tab = "plants", user = null, rows = [];
+var TABS = [["plants","Plants","Search by scientific name or family"],["compounds","Compounds","Search by compound name"],["proteins","Malaria targets","Search by protein, gene or UniProt id"],["review","Literature review",""],["ask","Ask Leaf2Lead",""]];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clean(q){return q.replace(/[,()*%\\]/g,"").trim()}
+function desc(c){var d=c.compound_descriptors;return Array.isArray(d)?d[0]:d}
+
+function head(){
+  $("top").innerHTML = user ? esc(user.email)+' <button class="btn ghost sm" id="out">Log out</button>' : '<button class="btn ghost sm" id="inb">Log in or sign up</button>';
+  if(user) $("out").onclick=function(){sb.auth.signOut()}; else $("inb").onclick=authForm;
+  if(user) $("authbox").innerHTML="";
+}
+function authForm(){
+  $("authbox").innerHTML='<div class="panel"><h3>Your account</h3><div class="auth"><input id="em" type="email" autocomplete="email" placeholder="Email"><input id="pw" type="password" autocomplete="current-password" placeholder="Password (8+ characters)"><div><button class="btn" id="li">Log in</button> <button class="btn ghost" id="su">Sign up</button></div><div class="meta" id="am"></div></div></div>';
+  function msg(t){$("am").textContent=t}
+  $("li").onclick=function(){sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value}).then(function(r){msg(r.error?r.error.message:"")})};
+  $("su").onclick=function(){sb.auth.signUp({email:$("em").value,password:$("pw").value,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){msg(r.error?r.error.message:"Check your email to confirm your account, then log in.")})};
+}
+function tabs(){
+  $("tabs").innerHTML=TABS.map(function(t){return '<button role="tab" aria-selected="'+(t[0]===tab)+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
+  $("tabs").querySelectorAll("button").forEach(function(b){b.onclick=function(){tab=b.dataset.t;$("q").value="";tabs();$("view").innerHTML='<p class="msg">'+esc(TABS.filter(function(t){return t[0]===tab})[0][2])+'</p>';$("sbar").style.display=(tab==="review"||tab==="ask")?"none":"flex";if(tab==="review"){reviewForm()}else if(tab==="ask"){askForm()}else if(tab!=="compounds")search()}});
+}
+function badge(t,c){return '<span class="tag" style="background:'+c+'">'+esc(t)+'</span>'}
+function qedColor(q){return q>=0.6?"var(--good)":q>=0.35?"var(--ok)":"var(--bad)"}
+function compoundCard(c){
+  var d=desc(c)||{}, cid=(c.external_ids||{}).pubchem_cid;
+  var title=c.name||("Unnamed ("+String(c.inchikey||"").slice(0,8)+")");
+  var h='<div class="panel"><div class="row">';
+  if(cid) h+='<img loading="lazy" alt="Structure of '+esc(title)+'" src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/'+encodeURIComponent(cid)+'/PNG?image_size=small">';
+  h+='<div class="grow"><h3>'+esc(title)+'</h3><div>';
+  if(d.qed!=null) h+=badge("QED "+d.qed,qedColor(d.qed))+badge(d.lipinski_violations<=1?"Passes Lipinski":"Fails Lipinski",d.lipinski_violations<=1?"var(--good)":"var(--bad)");
+  h+='</div><div class="meta">'+(d.mol_weight!=null?"MW "+d.mol_weight+" | logP "+d.logp+" | TPSA "+d.tpsa:"No descriptors yet")+'</div></div></div>';
+  h+='<details><summary>Details</summary>';
+  if(d.mol_weight!=null) h+='<table><tr><td>Donors / acceptors</td><td>'+d.hbd+' / '+d.hba+'</td></tr><tr><td>Rotatable bonds</td><td>'+d.rot_bonds+'</td></tr><tr><td>Solubility (logS estimate)</td><td>'+d.logs_esol+'</td></tr><tr><td>Warning flags</td><td>'+esc((d.alerts||[]).join(", ")||"none")+'</td></tr></table>';
+  h+='<div class="meta">SMILES</div><code>'+esc(c.smiles)+'</code>';
+  if(cid) h+='<a href="https://pubchem.ncbi.nlm.nih.gov/compound/'+encodeURIComponent(cid)+'" target="_blank" rel="noopener">Open in PubChem</a>';
+  return h+'</details></div>';
+}
+function showPlant(p){
+  $("view").innerHTML='<p class="msg">Loading compounds…</p>';
+  sb.from("plant_compounds").select("compounds(id,name,smiles,inchikey,external_ids,compound_descriptors(*))").eq("plant_id",p.id).limit(1000).then(function(r){
+    if(r.error){$("view").innerHTML='<p class="msg">'+esc(r.error.message)+'</p>';return}
+    rows=r.data.map(function(x){return x.compounds}).filter(Boolean);
+    $("view").innerHTML='<div class="panel"><h3><em>'+esc(p.scientific_name)+'</em></h3><div class="meta">'+esc(p.family||"")+' '+esc((p.common_names||[]).join(", "))+'</div><div class="meta">'+rows.length+' compounds reported</div><div class="filters"><label><input type="checkbox" id="dl"> Drug-like only (Lipinski violations 1 or fewer)</label><select id="so" aria-label="Sort"><option value="qed">Sort: drug-likeness (QED)</option><option value="mw">Sort: lightest first</option><option value="name">Sort: name</option></select> <button class="btn ghost sm" id="bk">Back to plants</button></div></div><div id="list"></div>';
+    function draw(){
+      var l=rows.slice();
+      if($("dl").checked) l=l.filter(function(c){var d=desc(c);return d&&d.lipinski_violations<=1});
+      var s=$("so").value;
+      l.sort(function(a,b){var x=desc(a)||{},y=desc(b)||{};return s==="qed"?(y.qed||0)-(x.qed||0):s==="mw"?(x.mol_weight||1e9)-(y.mol_weight||1e9):String(a.name||"~").localeCompare(String(b.name||"~"))});
+      $("list").innerHTML=l.length?l.slice(0,100).map(compoundCard).join("")+(l.length>100?'<p class="msg">Showing 100 of '+l.length+'. Use the filters to narrow down.</p>':""):'<p class="msg">No compounds match.</p>';
+    }
+    $("dl").onchange=draw;$("so").onchange=draw;$("bk").onclick=search;draw();
+  });
+}
+function plantCard(p,i){return '<div class="panel"><h3><em>'+esc(p.scientific_name)+'</em></h3><div class="meta">'+esc(p.family||"")+' '+esc((p.common_names||[]).join(", "))+'</div><button class="btn sm" data-i="'+i+'" style="margin-top:8px">View compounds</button></div>'}
+function proteinCard(p){
+  var st=(p.protein_structures||[]).map(function(x){var s=x.structures||{};return '<tr><td><a href="https://www.rcsb.org/structure/'+encodeURIComponent(x.pdb_id)+'" target="_blank" rel="noopener">'+esc(x.pdb_id)+'</a></td><td>'+esc(s.title||"")+'</td><td>'+(s.resolution_angstrom!=null?s.resolution_angstrom+" Å":"")+'</td></tr>'}).join("");
+  return '<div class="panel"><h3>'+esc(p.name)+'</h3><div class="meta">'+esc(p.gene_symbol||"")+' | UniProt '+esc(p.uniprot_id||"")+' | '+esc(p.organism||"")+'</div>'+(st?'<details open><summary>3D structures ('+(p.protein_structures||[]).length+')</summary><table>'+st+'</table></details>':'<div class="meta">No structures stored yet.</div>')+'</div>';
+}
+function search(){
+  var q=clean($("q").value), v=$("view");
+  v.innerHTML='<p class="msg">Searching…</p>';
+  var req;
+  if(tab==="plants"){req=sb.from("plants").select("id,scientific_name,family,common_names").order("scientific_name").limit(50);if(q)req=req.or("scientific_name.ilike.*"+q+"*,family.ilike.*"+q+"*")}
+  else if(tab==="compounds"){if(!q){v.innerHTML='<p class="msg">Type a compound name to search.</p>';return}req=sb.from("compounds").select("id,name,smiles,inchikey,external_ids,compound_descriptors(*)").ilike("name","*"+q+"*").limit(50)}
+  else{req=sb.from("proteins").select("id,uniprot_id,gene_symbol,name,organism,protein_structures(pdb_id,structures(title,resolution_angstrom))").order("name").limit(50);if(q)req=req.or("name.ilike.*"+q+"*,gene_symbol.ilike.*"+q+"*,uniprot_id.ilike.*"+q+"*")}
+  req.then(function(r){
+    if(r.error){v.innerHTML='<p class="msg">'+esc(r.error.message)+'</p>';return}
+    rows=r.data;
+    if(!rows.length){v.innerHTML='<p class="msg">Nothing found.</p>';return}
+    v.innerHTML=rows.map(function(x,i){return tab==="plants"?plantCard(x,i):tab==="compounds"?compoundCard(x):proteinCard(x)}).join("");
+    if(tab==="plants")v.querySelectorAll("button[data-i]").forEach(function(b){b.onclick=function(){showPlant(rows[+b.dataset.i])}});
+  });
+}
+function reviewForm(){
+  $("view").innerHTML='<div class="panel"><h3>Literature review</h3><div class="meta">Finds recent papers, removes retracted ones, and writes a short cited summary from their abstracts. Log in required. Limited to 10 reviews per day.</div><div class="search"><input id="rt" type="text" maxlength="200" placeholder="e.g. type 2 diabetes, or neem and malaria" aria-label="Topic"><button class="btn" id="rb">Write review</button></div><label class="meta"><input type="checkbox" id="rg"> This is a disease topic (also list its linked genes)</label></div><div id="rout"></div>';
+  $("rb").onclick=runReview;$("rt").onkeydown=function(e){if(e.key==="Enter")runReview()};
+}
+function cite(s){return s.replace(/\[(\d{1,2})\]/g,'<a href="#src-$1">[$1]</a>')}
+function md(t){var h="",inl=false;esc(t).split("\n").forEach(function(l){l=l.trim();if(/^- /.test(l)){if(!inl){h+="<ul>";inl=true}h+="<li>"+cite(l.slice(2))+"</li>";return}if(inl){h+="</ul>";inl=false}if(/^## /.test(l))h+="<h3>"+l.slice(3)+"</h3>";else if(l)h+="<p>"+cite(l)+"</p>"});if(inl)h+="</ul>";return h}
+function reviewHtml(d){
+  var h='<div class="panel rev">'+md(d.review)+'</div>';
+  if(d.genes&&d.genes.genes.length)h+='<div class="panel"><h3>Genes linked to '+esc(d.genes.disease)+'</h3><table>'+d.genes.genes.map(function(g){return '<tr><td>'+esc(g.symbol)+'</td><td>'+esc(g.name)+'</td><td>score '+esc(g.score)+'</td></tr>'}).join("")+'</table><div class="meta">Scores come from Open Targets and show evidence strength, not proof of cause.</div></div>';
+  h+='<div class="panel"><h3>Sources</h3>'+d.papers.map(function(p){return '<div id="src-'+p.n+'" style="margin:10px 0"><strong>['+p.n+']</strong> '+esc(p.title)+'<div class="meta">'+esc(p.journal)+', '+esc(p.year)+' | cited by '+esc(p.cited_by)+' '+badge("No retraction notice found","var(--good)")+'</div><div class="meta">'+(p.pmid?'<a href="https://pubmed.ncbi.nlm.nih.gov/'+encodeURIComponent(p.pmid)+'/" target="_blank" rel="noopener">PubMed</a> ':'')+(p.doi?'<a href="https://doi.org/'+esc(encodeURI(p.doi))+'" target="_blank" rel="noopener">DOI</a>':'')+'</div></div>'}).join("")+'</div>';
+  if(d.excluded&&d.excluded.length)h+='<div class="note"><strong>Left out because they are flagged as retracted:</strong><ul>'+d.excluded.map(function(p){return '<li>'+esc(p.title)+'</li>'}).join("")+'</ul></div>';
+  return h+'<p class="meta">'+(d.remaining_today!=null?d.remaining_today+' reviews left today. ':'')+'The retraction check looks for official notices only, so a clean result does not prove a paper is reliable.</p>';
+}
+function errMsg(e){return e.context&&e.context.json?e.context.json().then(function(j){return j.error||e.message}).catch(function(){return e.message}):Promise.resolve(e.message)}
+function runReview(){
+  var t=$("rt").value.trim(),out=$("rout");
+  if(!user){out.innerHTML='<p class="msg">Please log in first (top right).</p>';return}
+  if(t.length<3){out.innerHTML='<p class="msg">Type a topic first.</p>';return}
+  out.innerHTML='<p class="msg">Searching papers and writing the review. This can take up to a minute…</p>';$("rb").disabled=true;
+  sb.functions.invoke("literature-review",{body:{topic:t,include_genes:$("rg").checked}}).then(function(r){
+    $("rb").disabled=false;
+    if(r.error){return errMsg(r.error).then(function(m){out.innerHTML='<p class="msg">'+esc(m)+'</p>'})}
+    out.innerHTML=reviewHtml(r.data);
+  });
+}
+var chat=[],EX=["Which neem compounds are drug-like?","What 3D structures do we have for the malaria targets?","How many plants and compounds are in the database?"];
+function chatDraw(){
+  var h="";chat.forEach(function(m){
+    if(m.role==="user")h+='<div class="bub me">'+esc(m.text)+'</div>';
+    else h+='<div class="bub ai">'+(m.pending?'<span class="meta">Looking through the database…</span>':md(m.text))+(m.used?'<div class="meta">Looked at: '+esc([].concat(m.used.plants||[],m.used.proteins||[],m.used.compounds?[m.used.compounds+" matching compounds"]:[],["overview"]).join(", "))+'</div>':'')+'</div>'});
+  $("chat").innerHTML=h;window.scrollTo(0,document.body.scrollHeight);
+}
+function askForm(){
+  $("view").innerHTML='<div class="panel"><h3>Ask Leaf2Lead</h3><div class="meta">Ask about the plants, compounds and malaria targets stored here. Answers come only from this database, so it will say when something is missing. Log in required. Limited to 30 questions per day.</div><div>'+EX.map(function(x,i){return '<button class="btn ghost sm" data-e="'+i+'" style="margin:6px 6px 0 0">'+esc(x)+'</button>'}).join("")+'</div></div><div id="chat"></div><div class="search"><input id="ai" type="text" maxlength="400" placeholder="Ask a question…" aria-label="Question"><button class="btn" id="as">Ask</button></div><p class="meta">Drug-likeness values are rule-based screening guides, not proof that a compound works.</p>';
+  $("view").querySelectorAll("button[data-e]").forEach(function(b){b.onclick=function(){$("ai").value=EX[+b.dataset.e];sendAsk()}});
+  $("as").onclick=sendAsk;$("ai").onkeydown=function(e){if(e.key==="Enter")sendAsk()};chatDraw();
+}
+function sendAsk(){
+  var t=$("ai").value.trim();
+  if(t.length<3)return;
+  if(!user){chat.push({role:"assistant",text:"Please log in first (top right)."});chatDraw();return}
+  var hist=chat.filter(function(m){return !m.pending}).slice(-6).map(function(m){return{role:m.role,text:m.text}});
+  chat.push({role:"user",text:t});chat.push({role:"assistant",pending:true,text:""});$("ai").value="";chatDraw();
+  function done(text,used){chat[chat.length-1]={role:"assistant",text:text,used:used};chatDraw()}
+  sb.functions.invoke("ask-leaf2lead",{body:{question:t,history:hist}}).then(function(r){
+    if(r.error)return errMsg(r.error).then(function(m){done(m)});
+    done(r.data.answer,r.data.used);
+  });
+}
+function init(){
+  tabs();
+  if(SUPABASE_URL.indexOf("PASTE")===0||SUPABASE_KEY.indexOf("PASTE")===0){$("view").innerHTML='<div class="note"><strong>Setup needed.</strong> Create a file called <code style="display:inline">config.js</code> next to this page with your Supabase Project URL and publishable key.</div>';return}
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb.auth.getSession().then(function(r){user=r.data.session?r.data.session.user:null;head()});
+  sb.auth.onAuthStateChange(function(e,s){user=s?s.user:null;head()});
+  $("go").onclick=search;$("q").onkeydown=function(e){if(e.key==="Enter")search()};
+  head();search();
+}
+init();
+</script>
+</body>
+</html>
