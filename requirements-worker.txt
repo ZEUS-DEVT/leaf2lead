@@ -1,0 +1,6 @@
+numpy<2
+requests
+rdkit
+meeko
+gemmi
+vina
