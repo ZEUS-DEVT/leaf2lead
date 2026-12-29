@@ -1,0 +1,56 @@
+name: Docking worker
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"     # about every 10 minutes (GitHub may start it a little late)
+  workflow_dispatch:            # also lets you start it by hand from the Actions tab
+
+concurrency:
+  group: docking-worker
+  cancel-in-progress: false
+
+jobs:
+  dock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Any jobs waiting?
+        id: check
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          RESP=$(curl -s -H "apikey: $SUPABASE_SECRET_KEY" -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
+            "$SUPABASE_URL/rest/v1/docking_jobs?status=in.(queued,running)&select=id&limit=1")
+          N=$(echo "$RESP" | jq 'if type=="array" then length else -1 end')
+          if [ "$N" = "-1" ]; then
+            echo "Could not read the database. Check the SUPABASE_URL and SUPABASE_SECRET_KEY repository secrets."
+            exit 1
+          fi
+          echo "waiting=$N" >> "$GITHUB_OUTPUT"
+          echo "Jobs waiting or running: $N"
+
+      - name: Set up Python
+        if: steps.check.outputs.waiting != '0'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-worker.txt
+
+      - name: Install docking tools
+        if: steps.check.outputs.waiting != '0'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq openbabel
+          pip install -r requirements-worker.txt || (sudo apt-get install -y -qq swig libboost-all-dev && pip install -r requirements-worker.txt)
+          python -c "from vina import Vina; print('Vina is ready')"
+
+      - name: Run the worker
+        if: steps.check.outputs.waiting != '0'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python worker.py
